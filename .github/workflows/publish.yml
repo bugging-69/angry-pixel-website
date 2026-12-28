@@ -1,0 +1,37 @@
+name: Publish website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      READY: ${{ secrets.STRATO_HOST != '' && secrets.STRATO_USER != '' && secrets.STRATO_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: python3 build.py
+      - name: Not connected to STRATO yet
+        if: env.READY != 'true' || hashFiles('deploy/known_hosts') == ''
+        run: echo "::notice::Built, but not uploaded. The STRATO secrets or deploy/known_hosts are still missing."
+      - name: Upload to STRATO
+        if: env.READY == 'true' && hashFiles('deploy/known_hosts') != ''
+        env:
+          STRATO_HOST: ${{ secrets.STRATO_HOST }}
+          STRATO_USER: ${{ secrets.STRATO_USER }}
+          STRATO_PASSWORD: ${{ secrets.STRATO_PASSWORD }}
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet --require-hashes -r deploy/requirements.txt
+          /tmp/venv/bin/python deploy/upload.py
+      - name: Check the live website
+        if: env.READY == 'true' && hashFiles('deploy/live') != ''
+        run: python3 deploy/check.py
