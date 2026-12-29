@@ -75,7 +75,7 @@ def games_menu(label, cls, current=''):
 def page(name, title, desc, body, og='og.png', index=True):
     here = 'index.html' if name == 'index' else f'{name}.html'
     url = SITE + ('/' if name == 'index' else f'/{name}')
-    nav = [('press.html', 'Press', name == 'press'), ('index.html#contact', 'Contact', False)]
+    nav = [('functional.html', 'Functional', name == 'functional'), ('press.html', 'Press', name == 'press'), ('index.html#contact', 'Contact', False)]
     links = games_menu('Games', 'in-nav' + (' here' if name in BY else ''), name) + ''.join(f'<a href="{h}"{" aria-current=page" if cur else ""}>{t}</a>' for h, t, cur in nav)
     biz = ''.join(f'<br>{k}: {v}' for k, v in BUSINESS.items() if v)
     html = f'''<!DOCTYPE html>
@@ -142,6 +142,18 @@ def game(g):
 <section class="stack"><h2>Not out yet</h2><p>There is no release date yet. Want to know when it’s ready, or help test it? Email us and say which game.</p><a class="btn" href="mailto:{EMAIL}?subject={g['title'].replace(' ', '%20')}">Email {EMAIL}</a></section></div></div></article>'''
 
 
+def functional():
+    return '''<article class="tools"><div class="top"><div class="wrap"><h1>Functional</h1><p>Not everything we make is a game. This is the useful corner.</p></div></div>
+<div class="body"><div class="wrap"><section class="tool"><img src="img/auto-dingen.webp" width="1200" height="630" alt="Auto dingen logo: a rev counter with a spanner as the needle.">
+<div class="stack"><h2>Auto dingen</h2><p>A garage app for your own car. Type a Dutch number plate and it fills in the details. After that it remembers what you did, what it cost and what is due next.</p>
+<ul class="facts"><li>Web app</li><li>Dutch and English</li><li>Trial version</li></ul><a class="btn red" href="https://auto-dingen.onrender.com/">Open Auto dingen</a></div></section>
+<section class="points"><div><h3>Maintenance</h3><p>Log services with photos and receipts, and plan the next one by date or mileage. The APK date appears by itself.</p></div>
+<div><h3>Upgrades</h3><p>A build plan in phases, with parts, a budget and suggestions for your goal.</p></div>
+<div><h3>Parts</h3><p>Search many shops by name, part number, or the noise your car makes.</p></div>
+<div><h3>Nearby</h3><p>Fuel, garages, scrapyards and something to eat, nearest first.</p></div></section>
+<p>It is a trial version, so things can break and data can get lost. Auto dingen has its own <a href="https://auto-dingen.onrender.com/privacy">privacy page</a>.</p></div></div></article>'''
+
+
 def press():
     logos = [('angry-pixel-logo-for-dark', '', 'Logo for dark backgrounds'), ('angry-pixel-logo-for-light', 'l', 'Logo for light backgrounds'), ('angry-pixel-stacked-black', 'l', 'Stacked logo in black'),
              ('angry-pixel-logo-white', 'r', 'White logo'), ('angry-pixel-logo-black', 'l', 'Black logo'), ('angry-pixel-icon', '', 'Icon')]
@@ -176,12 +188,13 @@ def main():
     page('index', 'Angry Pixel Studio: games with a temper', 'Independent game studio in the Netherlands, making Walking on Eggshells, Dyson Swarm: Star Eater and Breach Protocol.', home())
     for g in GAMES:
         page(g['slug'], f'{g["title"]} | Angry Pixel Studio', g['short'], game(g))
+    page('functional', 'Functional | Angry Pixel Studio', 'Useful apps by Angry Pixel Studio, starting with Auto dingen, a garage app for your own car.', functional())
     page('press', 'Press kit | Angry Pixel Studio', 'Logos, facts, screenshots and video permission for Angry Pixel Studio and its games.', press())
     page('privacy', 'Privacy | Angry Pixel Studio', 'What this website and our games do with your data.', privacy())
     page('404', 'Page not found | Angry Pixel Studio', 'This page does not exist.', '<section class="lost"><img src="img/runner.gif" width="1280" height="720" alt="The angry pixel runs and jumps over spikes."><h1>This page ran away.</h1><a class="btn red" href="index.html">Back to the home page</a></section>', index=False)
     # the 404 page can be shown at any depth
     p = OUT / '404.html'; p.write_text(p.read_text().replace('<head>', '<head>\n<base href="/">', 1))
-    urls = ['/'] + [f'/{n}' for n in [*BY, 'press', 'privacy']]
+    urls = ['/'] + [f'/{n}' for n in [*BY, 'functional', 'press', 'privacy']]
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{SITE}{u}</loc></url>' for u in urls) + '</urlset>\n')
     (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
     print('Built', len(list(OUT.glob('*.html'))), 'pages in', OUT)
