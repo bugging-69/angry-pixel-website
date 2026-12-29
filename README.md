@@ -11,7 +11,7 @@ Every push to `main` publishes the site. The weekly check runs on Monday, and Gi
 
 ## Connecting STRATO, once
 
-1. Add the repository secrets `STRATO_HOST`, `STRATO_USER` and `STRATO_PASSWORD`. Use an SFTP-only user made for this.
+1. Put the SFTP server name and user name in `deploy/server.json`, and the password in the repository secret `STRATO_PASSWORD`. Use an SFTP-only user made for this. Never put the password in a file.
 2. Run the workflow "Show server key" and put its lines in `deploy/known_hosts`.
 3. Push, or run "Publish website".
 4. Once the domain works over HTTPS, add an empty file `deploy/live` to switch on the live checks.

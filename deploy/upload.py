@@ -11,16 +11,19 @@ import paramiko
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT.parent / 'dist'
 MANIFEST = '.upload-manifest.json'
-ALIAS = 'strato'  # name used in known_hosts, so the server address stays a secret
+ALIAS = 'strato'  # name used in known_hosts
 
 
 def connect():
-    host, user, password = (os.environ[k] for k in ('STRATO_HOST', 'STRATO_USER', 'STRATO_PASSWORD'))
+    server = json.loads((ROOT / 'server.json').read_text())
+    host, user, password = server['host'], server['user'], os.environ['STRATO_PASSWORD']
+    if not (host and user):
+        sys.exit('Fill in deploy/server.json first.')
     keys = ROOT / 'known_hosts'
     known = keys.exists() and paramiko.HostKeys(str(keys)).lookup(ALIAS)
     if not known:
         sys.exit('deploy/known_hosts has no key for the server. Run the "Show server key" workflow first.')
-    t = paramiko.Transport((host, int(os.environ.get('STRATO_PORT') or 22)))
+    t = paramiko.Transport((host, server.get('port', 22)))
     t.get_security_options().key_types = [k for k in t.get_security_options().key_types
                                           if any(k == n or (n == 'ssh-rsa' and k.startswith('rsa-')) for n in known.keys())]
     t.start_client(timeout=30)

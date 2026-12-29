@@ -1,15 +1,17 @@
 name: Show server key
 # Run once by hand. The lines it shows go into deploy/known_hosts.
 on: workflow_dispatch
-permissions: {}
+permissions:
+  contents: read
 jobs:
   show:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - env:
-          STRATO_HOST: ${{ secrets.STRATO_HOST }}
-        run: |
-          ssh-keyscan -T 20 "$STRATO_HOST" 2>/dev/null | grep -v '^#' | awk '{print "::notice::strato " $2 " " $3}' > keys
-          test -s keys || { echo "::error::No answer from the server. Check STRATO_HOST."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          ssh-keyscan -T 20 "$(jq -r .host deploy/server.json)" 2>/dev/null | grep -v '^#' | awk '{print "::notice::strato " $2 " " $3}' > keys
+          test -s keys || { echo "::error::No answer from the server. Check deploy/server.json."; exit 1; }
           cat keys
