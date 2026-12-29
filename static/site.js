@@ -42,3 +42,12 @@ if (face) {
   });
 }
 }
+// Close the games menu with Escape or a click next to it.
+{
+const menus = [...document.querySelectorAll('details.menu')];
+document.addEventListener('click', e => menus.forEach(m => { if (!m.contains(e.target)) m.open = false; }));
+document.addEventListener('keydown', e => {
+  const m = e.key === 'Escape' && menus.find(d => d.open);
+  if (m) { m.open = false; m.querySelector('summary').focus(); }
+});
+}

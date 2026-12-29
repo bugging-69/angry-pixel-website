@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the Angry Pixel Studio website into dist/. Run: python3 build.py   (no packages needed)"""
-import datetime, pathlib, shutil
+import pathlib, shutil
 
 SITE = 'https://angrypixelstudio.com'
 EMAIL = 'hello@angrypixelstudio.com'
@@ -67,11 +67,16 @@ GAMES = [
 BY = {g['slug']: g for g in GAMES}
 
 
+def games_menu(label, cls, current=''):
+    items = ''.join(f'<li class="{g["cls"]}"><a href="{g["slug"]}.html"{" aria-current=page" if g["slug"] == current else ""}><b>{g["title"]}</b><span>{g["kind"]}</span></a></li>' for g in GAMES)
+    return f'<details class="menu {cls}" name="games"><summary>{label}</summary><div class="panel">{"<p>In development</p>" if cls != "in-hero" else ""}<ul>{items}</ul></div></details>'
+
+
 def page(name, title, desc, body, og='og.png', index=True):
     here = 'index.html' if name == 'index' else f'{name}.html'
     url = SITE + ('/' if name == 'index' else f'/{name}')
-    nav = [('index.html#games', 'Games', name in BY), ('press.html', 'Press', name == 'press'), ('index.html#contact', 'Contact', False)]
-    links = ''.join(f'<a href="{h}"{" aria-current=page" if cur else ""}>{t}</a>' for h, t, cur in nav)
+    nav = [('press.html', 'Press', name == 'press'), ('index.html#contact', 'Contact', False)]
+    links = games_menu('Games', 'in-nav' + (' here' if name in BY else ''), name) + ''.join(f'<a href="{h}"{" aria-current=page" if cur else ""}>{t}</a>' for h, t, cur in nav)
     biz = ''.join(f'<br>{k}: {v}' for k, v in BUSINESS.items() if v)
     html = f'''<!DOCTYPE html>
 <html lang="en">
@@ -108,26 +113,20 @@ def facts(g):
 
 
 def home():
-    e, s, b = GAMES
-    link = lambda g: f'<a class="btn" href="{g["slug"]}.html">See {g["title"]}</a>'
     return f'''
 <section class="face">
 <svg class="corner" viewBox="0 0 6 5" aria-hidden="true" shape-rendering="crispEdges"><path fill="#15121C" d="M0 0h6v5h-1v-1h-1v-1h-1v-1h-1v-1h-2z"/><path fill="#FF4130" d="M3 .7h.6v.6h-.6zM4.5 0h.6v.6h-.6zM5 1.6h.6v.6h-.6zM4.1 1.9h.4v.4h-.4z"/></svg>
 <div><h1>Games with a temper.</h1>
-<p>Angry Pixel Studio is a small independent game studio in the Netherlands. We’re making three games: a family drama, a star-eating idle game and a neon climber.</p>
-<a class="btn" href="#games">See the games</a></div>
+<p>Angry Pixel Studio is a small independent game studio in the Netherlands.</p>
+{games_menu('Games in development', 'in-hero')}</div>
 <div><button id="poke" type="button" data-mood="cross" aria-label="Poke the angry pixel">
 <svg viewBox="1.6 3.6 8.8 6.8" fill="#15121C" shape-rendering="crispEdges" aria-hidden="true"><g class="cross"><path d="{EYES}M3 8h6v1h1v1h-2v-1h-4v1h-2v-1h1z"/></g><g class="shout"><path d="{EYES}M3 8h6v2.4h-6z"/></g><g class="calm"><path d="M2 6h3v.8h-3zM7 6h3v.8h-3zM4 8.6h4v.8h-4z"/></g></svg></button></div>
 <div class="temper"><div class="meter" aria-hidden="true">{'<i></i>' * 8}</div><p id="say" role="status">Please don’t poke the pixel.</p></div>
 </section>
-<div id="games">
-<section class="game eggs">{img('eggs-table', 'A child looks at a long dinner table. A man stands over it, and a woman looks away.', sizes='(max-width:800px) 100vw, 60vw')}
-<div class="in"><h2>{e['title']}</h2><p>{e['short']}</p>{facts(e)}{link(e)}<p class="note">About a controlling parent. You can soften or skip difficult topics.</p></div></section>
-<section class="game star">{img('star-art', 'A yellow star inside a half-built sphere of glowing panels, with drones around it.', sizes='(max-width:800px) 100vw, 60vw')}
-<div class="in"><h2>{s['title']}</h2><p>{s['short']}</p>{facts(s)}{link(s)}</div></section>
-<section class="game breach"><div class="in"><div class="stack"><h2>{b['title']}</h2>{facts(b)}</div><div class="stack"><p>{b['short']}</p>{link(b)}</div>
-<div class="shots">{img('breach-hyperdrive', 'Hyperdrive: the arena fills with red and green orbs.', sizes='(max-width:800px) 100vw, 66vw')}{img('breach-boss-laser', 'A boss fires a white-hot laser down the arena.', sizes='33vw')}{img('breach-break-bricks', 'A small ship fires at glowing bricks.', sizes='33vw')}</div></div></section>
-</div>
+<section class="about" id="about"><div class="wrap"><div class="stack"><h2>Three games. One bad mood.</h2>
+<p>We’re making a family drama, a star-eating idle game and a neon climber. They have very little in common, and that is how we like it.</p>
+<p>None of them is out yet. If you want to help test one, email us and say which.</p></div>
+<img src="img/runner.gif" width="1280" height="720" alt="The angry pixel runs and jumps over spikes." loading="lazy"></div></section>
 <section class="talk" id="contact"><div class="wrap"><div class="stack"><h2>Say something nice. Or don’t.</h2><p>We read everything and answer as soon as we can.</p><a class="btn red" href="mailto:{EMAIL}">Email {EMAIL}</a></div>
 <dl><div><dt>Players</dt><dd>Bugs, ideas, or a story about how you lost: tell us which game and which device.</dd></div>
 <div><dt>Press and creators</dt><dd>You may stream, record and monetise videos of our games. Logos and screenshots are in the <a href="press.html">press kit</a>.</dd></div>
